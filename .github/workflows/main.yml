@@ -1,0 +1,20 @@
+name: Build unsigned iOS IPA
+
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - run: xcodebuild -project Gratitude.xcodeproj -scheme Gratitude -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Gratitude.app Payload/
+          zip -qr Gratitude.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Gratitude-unsigned
+          path: Gratitude.ipa
