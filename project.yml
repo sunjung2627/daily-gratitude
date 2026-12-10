@@ -14,6 +14,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.haphappy.gratitude
         GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_CFBundleDisplayName: 하루 감사
         CODE_SIGN_ENTITLEMENTS: App/Gratitude.entitlements
     dependencies:
