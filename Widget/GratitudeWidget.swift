@@ -1,24 +1,38 @@
 import SwiftUI
 import WidgetKit
-import AppIntents
-struct Entry: TimelineEntry { let date: Date; let count: Int }
+
+struct Entry: TimelineEntry {
+    let date: Date
+}
+
 struct Provider: TimelineProvider {
-    func placeholder(in context: Context) -> Entry { Entry(date: .now, count: 12) }
-    func getSnapshot(in context: Context, completion: @escaping (Entry) -> Void) { completion(Entry(date: .now, count: Store.count())) }
+    func placeholder(in context: Context) -> Entry { Entry(date: .now) }
+    func getSnapshot(in context: Context, completion: @escaping (Entry) -> Void) {
+        completion(Entry(date: .now))
+    }
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
-        let now = Date(); let next = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: now))!
-        completion(Timeline(entries: [Entry(date: now, count: Store.count(now)), Entry(date: next, count: Store.count(next))], policy: .after(next)))
+        let now = Date()
+        let next = Calendar.current.date(byAdding: .hour, value: 6, to: now) ?? now.addingTimeInterval(21600)
+        completion(Timeline(entries: [Entry(date: now)], policy: .after(next)))
     }
 }
+
 @main struct GratitudeWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "GratitudeWidget", provider: Provider()) { entry in
-            Button(intent: AddGratitude()) {
-                VStack(spacing: 2) {
-                    Image(systemName: "heart.fill").font(.system(size: 20))
-                    Text("\(entry.count)").font(.system(size: 18, weight: .semibold, design: .rounded)).minimumScaleFactor(0.4).lineLimit(1)
-                }.frame(maxWidth: .infinity, maxHeight: .infinity)
-            }.buttonStyle(.plain).accessibilityLabel("감사 \(entry.count)회, 한 번 추가").containerBackground(for: .widget) { Color.clear }
-        }.configurationDisplayName("하루 감사").description("하트를 눌러 오늘의 감사를 기록하세요.").supportedFamilies([.accessoryCircular])
+        StaticConfiguration(kind: "GratitudeWidget", provider: Provider()) { _ in
+            VStack(spacing: 3) {
+                Image(systemName: "heart.fill")
+                    .font(.system(size: 21))
+                Text("감사 기록")
+                    .font(.system(size: 10, weight: .medium))
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .widgetURL(URL(string: "haphappy://add-gratitude"))
+            .containerBackground(for: .widget) { Color.clear }
+        }
+        .configurationDisplayName("하루 감사")
+        .description("하트를 누르면 앱에서 감사가 기록됩니다.")
+        .supportedFamilies([.accessoryCircular])
     }
 }
