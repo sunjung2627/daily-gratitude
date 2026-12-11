@@ -31,7 +31,6 @@ targets:
     platform: iOS
     sources: [Widget, Shared]
     info:
-      path: Widget/Info.plist
       properties:
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
