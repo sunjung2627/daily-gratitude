@@ -34,7 +34,17 @@ struct Home: View {
  }.padding(24).frame(maxWidth: .infinity) }.background(Color(red: 1, green: 0.95, blue: 0.97)).navigationTitle("하루 감사") }.tabItem { Label("오늘의 감사", systemImage: "heart") }
  NavigationStack { List { ForEach(history.keys.sorted(by: >), id: \.self) { day in Section("\(day) · \(history[day] ?? 0)회") { ForEach(Array((notes[day] ?? []).enumerated()), id: \.offset) { item in Text(item.element) } } } }.navigationTitle("감사 기록") }.tabItem { Label("감사일기", systemImage: "book") }
  NavigationStack { Form { Toggle("메인 화면 일기 숨기기", isOn: $hidden); Toggle("A5 인쇄 (끄면 A4)", isOn: $a5); Button("PDF 만들기") { pdf = makePDF() }; if let pdf { ShareLink(item: pdf) { Label("PDF 공유 및 인쇄", systemImage: "square.and.arrow.up") } } }.navigationTitle("설정") }.tabItem { Label("설정", systemImage: "gear") }
- }.tint(pink).onAppear { refresh() }.onChange(of: phase) { _, _ in refresh() }.onReceive(timer) { _ in refresh() }.preferredColorScheme(.light)
+ }.tint(pink)
+  .onAppear { Store.migrateLegacyGroupDataIfNeeded(); refresh() }
+  .onOpenURL { url in
+      if url.scheme == "haphappy", url.host == "add-gratitude" {
+          Store.change(1)
+          refresh()
+      }
+  }
+  .onChange(of: phase) { _, _ in refresh() }
+  .onReceive(timer) { _ in refresh() }
+  .preferredColorScheme(.light)
  }
  func makePDF() -> URL? {
  let bounds = CGRect(x: 0, y: 0, width: a5 ? 420 : 595, height: a5 ? 595 : 842)
